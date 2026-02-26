@@ -1,0 +1,58 @@
+[profile.default]
+src     = "src"
+out     = "out"
+libs    = ["lib"]
+test    = "test"
+script  = "script"
+
+# Use Solidity 0.8.26 (same as Uniswap v4 core)
+solc_version = "0.8.26"
+
+# Optimizer — match v4-core settings for accurate gas estimates
+optimizer        = true
+optimizer_runs   = 800
+via_ir           = false  # needed for some v4 contracts
+
+# v4 uses many newer opcodes — target Cancun for transient storage
+evm_version = "cancun"
+
+# Allow reading PoolManager internal state in tests
+ffi = false
+
+# ── Remappings ────────────────────────────────────────────────────────────────
+# IMPORTANT: v4-core/ must map to lib/v4-core/ (the repo root)
+# NOT lib/v4-core/src/ — that causes double-src path resolution.
+# import "v4-core/src/types/PoolId.sol" → lib/v4-core/src/types/PoolId.sol ✓
+remappings = [
+  "v4-core/=lib/v4-core/",
+  "v4-periphery/=lib/v4-periphery/",
+  "forge-std/=lib/forge-std/src/",
+  "@uniswap/v4-core/=lib/v4-core/",
+  "@uniswap/v4-periphery/=lib/v4-periphery/",
+  "openzeppelin-contracts/=lib/v4-core/lib/openzeppelin-contracts/",
+  "solmate/=lib/v4-core/lib/solmate/",
+  "permit2/=lib/v4-periphery/lib/permit2/",
+]
+
+[profile.default.fuzz]
+runs    = 512
+max_test_rejects = 65536
+
+[profile.default.invariant]
+runs    = 64
+depth   = 15
+
+[rpc_endpoints]
+base       = "${BASE_RPC}"
+base_sep   = "https://sepolia.base.org"
+celo       = "${CELO_RPC}"
+anvil      = "http://localhost:8545"
+
+[etherscan]
+base = { key = "${BASESCAN_API_KEY}", url = "https://api.basescan.org/api" }
+
+[dependencies]
+# Add to lib/ via:
+#   forge install Uniswap/v4-core
+#   forge install Uniswap/v4-periphery
+#   forge install foundry-rs/forge-std
